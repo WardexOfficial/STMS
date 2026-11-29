@@ -11,9 +11,7 @@ public class Logging
         string dataPath = Path.Combine(Environment.CurrentDirectory, "data");
 
         if (!Directory.Exists(dataPath))
-        {
             Directory.CreateDirectory(dataPath);
-        }
         
         File.AppendAllText(
             Path.Combine(dataPath, $"{DateTime.Now:yyyy-MM-dd}.txt"),

@@ -15,7 +15,6 @@ public class Program
     {
         try
         {
-            Logging.Log($"File path: {Config.file_path}");
             HideConsole();
 
             if (args.Length != 0)
