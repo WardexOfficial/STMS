@@ -23,21 +23,31 @@ public class Installation
             string actionCommand = $"\\\"{Config.file_path}\\\" --start";
             string arguments = $"/Create /TN \"{Config.task_name}\" /TR \"{actionCommand}\" /SC MINUTE /MO 1 /RL LIMITED /F";
 
-            using var process = new Process
+            ProcessStartInfo psi = new ProcessStartInfo
             {
-                StartInfo = new ProcessStartInfo
-                {
-                    FileName = "schtasks.exe",
-                    Arguments = arguments,
-                    CreateNoWindow = true,
-                    UseShellExecute = false,
-                    RedirectStandardError = true,
-                    RedirectStandardOutput = true
-                }
+                FileName = "schtasks.exe",
+                Arguments = arguments,
+                CreateNoWindow = true,
+                UseShellExecute = false,
+                RedirectStandardError = true,
+                RedirectStandardOutput = true
             };
 
-            process.Start();
-            process.WaitForExit();
+            using (Process? process = Process.Start(psi))
+            {
+                process?.WaitForExit();
+
+                if (process?.ExitCode != 0)
+                {
+                    Process.Start(new ProcessStartInfo
+                    {
+                        FileName = Environment.ProcessPath,
+                        Arguments = "--install",
+                        UseShellExecute = true
+                    });
+                    Environment.Exit(0);
+                }
+            };
         }
         catch
         {
