@@ -29,6 +29,9 @@ public class Program
                         if (Config.hub_url != null)
                             await HttpHandler.Handle(Config.hub_url);
                         break;
+                    case "--install":
+                        Installation.Install();
+                        break;
                 }
             }
             else
