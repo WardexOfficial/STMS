@@ -1,0 +1,48 @@
+name: Delete All Releases and Tags
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  delete-all-releases-and-tags:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Delete all GitHub Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+
+          releases=$(gh api -X GET "/repos/${REPO}/releases" --paginate --jq '.[].id')
+
+          if [ -z "$releases" ]; then
+            echo "Релизов не найдено."
+          else
+            for id in $releases; do
+              echo "Удаляю релиз ID: $id"
+              gh api -X DELETE "/repos/${REPO}/releases/${id}"
+            done
+          fi
+
+      - name: Delete all Git tags
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+
+          refs=$(gh api -X GET "/repos/${REPO}/git/matching-refs/tags/" --paginate --jq '.[].ref')
+
+          if [ -z "$refs" ]; then
+            echo "Тегов не найдено."
+          else
+            for ref in $refs; do
+              ref_path="${ref#refs/}"
+              echo "Удаляю ссылку: $ref"
+              gh api -X DELETE "/repos/${REPO}/git/refs/${ref_path}"
+            done
+          fi
